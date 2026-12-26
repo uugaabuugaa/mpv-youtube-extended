@@ -23,12 +23,30 @@ https://github.com/user-attachments/assets/ca25a711-52b3-486b-bd9d-7584887fe877
 - **Saved lists** so reopening a feed or search is instant (Ctrl+R refreshes), with a configurable lifetime per feed type
 - **Customisable colours**, keys, counts per feed and download behaviour
 
+
+### New(er) features
+
+- Remember previous windows/grids
+- Include comment replies, live chats, live chat replays, autoload
+- Better cookie handling from browser/cookies.txt
+- Resolve youtube links to titles in the playlist as they are added
+
+
+## (New) Important to know
+- Previously  `youtube_api_key` would only be used to get `view_count` info for a very small number of videos that missed it. but now it's kind of necessary if you use the youtube links to titles in mpv playlist function. Otherwise it will use yt-dlp to get the titles which puts your IP into a bigger chance of being flagged/rate limited depending on your use case. It's also necessary for a couple of feed options which fail to get channel names and other info by default.
+- Comments have replies now and they can be autoloaded. However you'd want to keep the fetch numbers minimum so they take a shorter duration to load.
+- Cookies handling is a bit more pronounced now. First it will try the preferred way (browser/cookies.txt) and fallback to the other option automatically if personalized results fail to load. For cookies.txt it's preferred to get it from logging into a private browser instance and closing the window right after getting the cookie file using extensions. For getting live cookies from browser firefox is preferred since chromium has a stricter encryption, faster rotation(?) etc. Theoretically using youtube in the same instance of browser where live cookie is being collected should be fine but better results were found if the browser path was indicated to a profile that isn's actively being used.
+- Try to lessen the numbers of ytdlp calls and such so there's less chances for IP being flagged or rate limited. Comments, live chats, related videos etc features keep using yt-dlp (and Curl) for new fetches everytime so tune the cache timings and previous window management to your personal use case to avoid such limitations.
+
+
 ## Requirements
 
 - [mpv](https://mpv.io/) 0.38 or newer (the script uses `mp.input`)
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org/), on your `PATH` or set with `yt_dlp_path` / `ffmpeg_path`
 - [uosc](https://github.com/tomasklaen/uosc) (optional but preferred). The right-click menu, search popup and the download, channel and related menus need it. Without uosc, set `use_uosc = no`
 - A browser you are logged in to YouTube with, for the feeds and related videos. Search and playback work without logging in
+- `youtube_api_key` to a free YouTube Data API v3 key. Go to [Google Cloud console](https://console.cloud.google.com) to configure from `APIs and Services` option.
+- `cookies.txt` extracted from a private browser instance (logged in) for better fallback handling.
 
 ## Installation
 
@@ -43,9 +61,11 @@ The script creates these in your mpv config folder:
 | `ytsearch_bgra/` | converted thumbnails |
 | `ytsearch_cache/` | saved lists |
 | `ytsearch_cookies.txt` | cookies imported from your browser |
-|`ytsearch_cookies.txt.stamp` | to know how long ago cookie file was changed |
+| `ytsearch_cookies.txt.stamp` | to know how long ago cookie file was changed |
+| `ytsearch_windows.json` | to remember previous windows in between sessions |
 
 ## Configuration
+
 
 Every option is documented in the `opts` table at the top of the script. To change options without editing the script, create:
 
@@ -64,6 +84,7 @@ page_buttons=no
 ```
 
 The config file is always named `mpv-youtube-search.conf`, whatever the script file is called. On Windows, use forward slashes in paths.
+Using script itself to edit and such is preferred since all necessary information is there already at the top as local opts and doesnt really require a script-opt config file.
 
 ### Logging in (feeds and related videos)
 
@@ -145,10 +166,11 @@ Available names: `yt-download-menu`, `yt-download-current`, `yt-download-choose`
 
 
 
+
 ## Credits
 
 - [Lunedor](https://github.com/Lunedor) for the original [mpv-youtube-search](https://github.com/Lunedor/mpv-youtube-search)
-- [uosc](https://github.com/tomasklaen/uosc) , [mpv-quality-menu](https://github.com/christoph-heinrich/mpv-quality-menu) , [youtube-download.lua](https://github.com/cvzi/mpv-youtube-download/blob/main/youtube-download.lua)
+- [uosc](https://github.com/tomasklaen/uosc) , [youtube-upnext](https://github.com/cvzi/mpv-youtube-upnext/blob/main/youtube-upnext.lua), [mpv-quality-menu](https://github.com/christoph-heinrich/mpv-quality-menu) , [youtube-download.lua](https://github.com/cvzi/mpv-youtube-download/blob/main/youtube-download.lua)
 - Claude AI
 
 Feel free to use, edit, share for the community. Hopefully someone more capable in coding will take it and make it better in the future.
